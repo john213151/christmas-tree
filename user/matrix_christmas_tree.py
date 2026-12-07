@@ -637,7 +637,7 @@ while running:
     screen.blit(scanline_surf, (0, 0))
 
     # [5단계] 하단 매트릭스 네온 텍스트
-    text_str = "MERRY CHRISTMAS // SYSTEM.2026"
+    text_str = "> MERRY CHRISTMAS_"
     pulse = 0.82 + 0.18 * math.sin(now_ms * 0.006)
 
     main_color = (int(190 * pulse), int(255 * pulse), int(205 * pulse))
