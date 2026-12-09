@@ -1,13 +1,23 @@
 # christmas-tree
-
 ```text
 .
-└── christmas-tree
-    ├── README.md
-    └── user
-        ├── christmas_tree.ipynb
-        └── christmas_tree.py
+├── README.md
+└── user
+    ├── christmas_tree.ipynb
+    ├── christmas_tree.py
+    ├── christmas_tree_santa_gifts_snowmen.py
+    ├── christmas_tree_santa_snowman.py
+    ├── matrix_christmas_tree.py
+    └── neon_christmas_tree.py
+
+2 directories, 7 files
 ```
+
+
+
+https://github.com/user-attachments/assets/3164cdf4-3473-4fe7-895f-a9a7af44c3ce
+
+
 
 
 https://github.com/user-attachments/assets/e0309723-5458-4388-8498-be3d3cdbae16
