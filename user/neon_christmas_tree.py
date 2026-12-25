@@ -7,7 +7,7 @@ import pygame
 pygame.init()
 WIDTH, HEIGHT = 800, 900
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("3D Neon Particle Christmas Tree - Happy New Year")
+pygame.display.set_caption("kjw christmas tree")
 clock = pygame.time.Clock()
 
 # 폰트 설정
