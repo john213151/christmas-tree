@@ -1,26 +1,46 @@
+import ctypes
 import math
+import os
 import random
+import sys
 import pygame
 
-# 초기화 및 화면 설정
+# Windows 고해상도(DPI) 배율로 인한 화면 잘림/확대 방지
+if sys.platform.startswith("win"):
+    try:
+        ctypes.windll.user32.SetProcessDPIAware()
+    except Exception:
+        pass
+
+# 초기화 및 어떤 모니터든 실행 시 전체 화면 꽉 채우기
 pygame.init()
-WIDTH, HEIGHT = 800, 900
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.mouse.set_visible(False)
+
+screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+WIDTH, HEIGHT = screen.get_size()
 pygame.display.set_caption("3D Matrix Code Christmas Tree")
 clock = pygame.time.Clock()
 
-# 폰트 설정 (디지털 문자 렌더링용)
+# 모니터 비율(가로/세로 모두 고려)에 맞춘 자동 스케일 계산
+UI_SCALE = min(WIDTH / 800.0, HEIGHT / 900.0)
+if WIDTH > HEIGHT:
+    UI_SCALE = HEIGHT / 900.0
+
+# 3D 오브젝트(트리, 선물, 눈사람, 산타) 전체를 화면에 꽉 차게 키우는 배율
+SCENE_SCALE = UI_SCALE * 1.38
+CENTER_Y = int(HEIGHT * 0.475)  # 커진 트리가 하단 문구와 겹치지 않도록 살짝 위로 배치
+
+# 폰트 설정 (화면 크기에 맞춰 동적 조절)
 try:
-    title_font = pygame.font.SysFont("consolas", 42, bold=True)
-    rain_font = pygame.font.SysFont("msgothic", 15, bold=True)
-    # 3D 파티클용 크기별 문자 폰트 캐싱
+    title_font = pygame.font.SysFont("consolas", max(18, int(42 * UI_SCALE)), bold=True)
+    rain_font = pygame.font.SysFont("msgothic", max(11, int(15 * UI_SCALE)), bold=True)
     particle_fonts = {
-        sz: pygame.font.SysFont("msgothic", sz, bold=True) for sz in range(8, 22)
+        sz: pygame.font.SysFont("msgothic", sz, bold=True) for sz in range(6, 72)
     }
 except Exception:
-    title_font = pygame.font.Font(None, 50)
-    rain_font = pygame.font.Font(None, 18)
-    particle_fonts = {sz: pygame.font.Font(None, sz) for sz in range(8, 22)}
+    title_font = pygame.font.Font(None, max(22, int(50 * UI_SCALE)))
+    rain_font = pygame.font.Font(None, max(13, int(18 * UI_SCALE)))
+    particle_fonts = {sz: pygame.font.Font(None, sz) for sz in range(6, 72)}
 
 # 매트릭스 스타일 문자셋 (가타카나 + 숫자 + 기호)
 MATRIX_CHARS = list(
@@ -39,17 +59,17 @@ def get_matrix_green(brightness=1.0, highlight=False):
 # ==========================================
 # 1. 배경 매트릭스 디지털 레인(Digital Rain) 설정
 # ==========================================
-COL_WIDTH = 16
-NUM_COLS = WIDTH // COL_WIDTH
+COL_WIDTH = max(12, int(16 * UI_SCALE))
+NUM_COLS = WIDTH // COL_WIDTH + 2
 rain_drops = []
 
 for col in range(NUM_COLS):
     rain_drops.append({
         "x": col * COL_WIDTH,
         "y": random.uniform(-HEIGHT, HEIGHT),
-        "speed": random.uniform(4.5, 11.5),
-        "length": random.randint(12, 28),
-        "chars": [random.choice(MATRIX_CHARS) for _ in range(32)],
+        "speed": random.uniform(4.5, 11.5) * UI_SCALE,
+        "length": random.randint(14, 34),
+        "chars": [random.choice(MATRIX_CHARS) for _ in range(40)],
     })
 
 # CRT 모니터 느낌의 수평 스캔라인 오버레이
@@ -67,7 +87,7 @@ sleigh_particles = []    # 공전하는 산타 썰매 + 루돌프
 falling_gifts = []       # 떨어지는 선물 꾸러미
 
 # (A) 3D 트리 나뭇잎 & 오너먼트 (매트릭스 그린 코드)
-num_particles = 1100
+num_particles = 1250
 for i in range(num_particles):
     progress = i / num_particles
     y = -280 + progress * 540
@@ -79,12 +99,10 @@ for i in range(num_particles):
     z = r_offset * math.sin(angle)
 
     if random.random() < 0.14:
-        # 밝게 빛나는 데이터 노드 (오너먼트 역할)
         color = (180, 255, 195)
         size = random.uniform(3.2, 4.4)
         is_glow = True
     else:
-        # 깊이감 있는 네온 그린 코드
         g_val = random.randint(140, 255)
         color = (10, g_val, int(g_val * 0.35))
         size = random.uniform(1.8, 2.8)
@@ -94,7 +112,7 @@ for i in range(num_particles):
     tree_particles.append([x, y, z, color, size, random.uniform(0, math.pi * 2), is_glow, char])
 
 # (B) 가운데 나무 몸통(Trunk) - 어두운 에메랄드 그린 코드
-for _ in range(280):
+for _ in range(300):
     ty = random.uniform(255, 345)
     t_angle = random.uniform(0, 2 * math.pi)
     t_radius = random.uniform(24, 34)
@@ -109,7 +127,7 @@ def create_gift_box(cx, cz, width, height, depth, box_color, ribbon_color, yaw_d
     cos_y, sin_y = math.cos(yaw), math.sin(yaw)
     base_y = 345
 
-    for _ in range(260):
+    for _ in range(280):
         face = random.randint(0, 5)
         u = random.uniform(-0.5, 0.5)
         v = random.uniform(-0.5, 0.5)
@@ -195,7 +213,7 @@ def create_snowman(cx, cz, scale_factor=1.0, scarf_color=(180, 255, 195), yaw_de
         h = random.uniform(0, 22)
         add_pt(15 * math.cos(theta), -143 - h, 15 * math.sin(theta), (15, 120, 45), 2.2, False, "1")
 
-    # 당근 코 (밝은 라임 화이트)
+    # 당근 코
     for i in range(14):
         t = i / 14
         add_pt(0, -125, 19 + t * 16, (210, 255, 140), 2.8 * (1 - t * 0.5), True, ">")
@@ -306,7 +324,6 @@ def build_santa_sleigh_and_reindeer():
                 for d in range(4):
                     sleigh_particles.append([rx_base + lx_off, 4 + d * 2.5, rz_base + lz_off, (20, 155, 55), 1.8, phase_off + lx_off, False, 2, "|"])
         if is_rudolph:
-            # 루돌프의 코 (강렬한 화이트-그린 비콘)
             sleigh_particles.append([rx_base + 20, -12, rz_base, (235, 255, 235), 4.2, 0, True, 1, "@"])
 
     # 고삐 데이터 스트림
@@ -353,7 +370,7 @@ def spawn_falling_gift(wx, wy, wz):
             is_ribbon = True
 
         c = ribbon_color if is_ribbon else box_color
-        local_pts.append((lx, ly, lz, c, 2.3 if is_ribbon else 1.8, is_ribbon, random.choice(["0", "1"])))
+        local_pts.append([lx, ly, lz, c, 2.3 if is_ribbon else 1.8, is_ribbon, random.choice(["0", "1"])])
 
     falling_gifts.append({
         "x": wx,
@@ -383,16 +400,27 @@ for _ in range(95):
     sz = r * math.sin(phi) * math.sin(theta)
     star_particles.append([sx, sy, sz, random.choice(["0", "1", "*"])])
 
-# (H) 3D 전경 디지털 눈(Code Snow) 파티클
+# (H) 3D 전경 디지털 눈(Code Snow) 파티클 (모니터 비율에 맞춰 가로 범위 자동 확장)
+aspect_ratio = WIDTH / HEIGHT
+snow_spread_x = int(500 * max(1.0, aspect_ratio / (800 / 900)))
+snow_count = int(200 * max(1.0, aspect_ratio / (800 / 900)))
 snow_particles = []
-for _ in range(180):
-    sx = random.uniform(-500, 500)
+
+for _ in range(snow_count):
+    sx = random.uniform(-snow_spread_x, snow_spread_x)
     sy = random.uniform(-500, 500)
     sz = random.uniform(-350, 450)
     speed = random.uniform(1.8, 4.2)
     sway_phase = random.uniform(0, math.pi * 2)
     size = random.uniform(2.0, 3.6)
     snow_particles.append([sx, sy, sz, speed, sway_phase, size, random.choice(MATRIX_CHARS)])
+
+# 3D 좌표를 화면 2D 좌표로 투영하는 헬퍼 함수
+def project_3d(wx, wy, wz, fov):
+    scale = (fov / (fov + wz + 430)) * SCENE_SCALE
+    sx = int(WIDTH / 2 + wx * scale)
+    sy = int(CENTER_Y + wy * scale)
+    return sx, sy, scale
 
 # ==========================================
 # 3. 메인 렌더링 루프
@@ -419,26 +447,26 @@ while running:
 
     now_ms = pygame.time.get_ticks()
 
-    # [1단계] 배경 매트릭스 코드 비(Digital Rain) 렌더링
+    # [1단계] 배경 매트릭스 코드 비(Digital Rain) 렌더링 - 매 프레임 글자 변화
+    step_y = max(12, int(15 * UI_SCALE))
     for drop in rain_drops:
         drop["y"] += drop["speed"]
-        if drop["y"] - drop["length"] * 15 > HEIGHT:
+        if drop["y"] - drop["length"] * step_y > HEIGHT:
             drop["y"] = random.uniform(-220, -20)
-            drop["speed"] = random.uniform(4.5, 11.5)
-            drop["length"] = random.randint(12, 28)
+            drop["speed"] = random.uniform(4.5, 11.5) * UI_SCALE
+            drop["length"] = random.randint(14, 34)
 
-        # 가끔 문자가 실시간으로 치환됨
-        if random.random() < 0.25:
+        # 떨어지는 줄 내부의 글자들이 매 프레임 여러 개씩 계속 바뀜
+        for _ in range(3):
             idx = random.randint(0, len(drop["chars"]) - 1)
             drop["chars"][idx] = random.choice(MATRIX_CHARS)
 
         head_y = int(drop["y"])
         for i in range(drop["length"]):
-            cy = head_y - i * 15
-            if -15 <= cy <= HEIGHT:
+            cy = head_y - i * step_y
+            if -step_y <= cy <= HEIGHT:
                 char = drop["chars"][i % len(drop["chars"])]
                 if i == 0:
-                    # 맨 앞 글자는 밝은 백녹색 하이라이트
                     color = (200, 255, 215)
                 else:
                     ratio = max(0.05, 1.0 - (i / drop["length"]))
@@ -450,24 +478,21 @@ while running:
     sleigh_orbit_angle += 0.018
     cos_a = math.cos(rotation_angle)
     sin_a = math.sin(rotation_angle)
-    fov = 620
+    fov = 650
 
     render_list = []
-    flicker_tick = random.random() < 0.35
 
-    # (A) 트리 + 나무 몸통 투영
+    # (A) 트리 + 나무 몸통 투영 (떨어지듯 글자가 계속 변함)
     for p in tree_particles:
         x, y, z, color, size, phase, is_glow, char = p
-        if flicker_tick and random.random() < 0.04:
+        if random.random() < 0.08:
             p[7] = random.choice(MATRIX_CHARS)
             char = p[7]
 
         rx = x * cos_a - z * sin_a
         rz = x * sin_a + z * cos_a
 
-        scale = fov / (fov + rz + 430)
-        sx = int(WIDTH / 2 + rx * scale)
-        sy = int(HEIGHT / 2 + y * scale)
+        sx, sy, scale = project_3d(rx, y, rz, fov)
 
         if is_glow:
             twinkle = 0.72 + 0.28 * math.sin(now_ms * 0.01 + phase)
@@ -480,13 +505,11 @@ while running:
     # (B) 선물 상자 + 눈사람 투영
     for p in (gift_particles + snowman_particles):
         x, y, z, color, size, phase, is_glow, char = p
-        if flicker_tick and random.random() < 0.03:
+        if random.random() < 0.06:
             p[7] = random.choice(MATRIX_CHARS)
             char = p[7]
 
-        scale = fov / (fov + z + 430)
-        sx = int(WIDTH / 2 + x * scale)
-        sy = int(HEIGHT / 2 + y * scale)
+        sx, sy, scale = project_3d(x, y, z, fov)
 
         if is_glow:
             twinkle = 0.78 + 0.22 * math.sin(now_ms * 0.01 + phase)
@@ -516,7 +539,12 @@ while running:
         sack_y = cy_sleigh + 8
         spawn_falling_gift(sack_x, sack_y, sack_z)
 
-    for lx, ly, lz, color, size, phase, is_glow, anim_type, char in sleigh_particles:
+    for sp in sleigh_particles:
+        lx, ly, lz, color, size, phase, is_glow, anim_type, char = sp
+        if random.random() < 0.06 and char not in ("=", "*", "@", "|", "-", "Y"):
+            sp[8] = random.choice(MATRIX_CHARS)
+            char = sp[8]
+
         anim_x = lx
         anim_y = ly
         if anim_type == 1:
@@ -529,9 +557,7 @@ while running:
         wz = cz_sleigh + (anim_x * sin_h + lz * cos_h)
         wy = cy_sleigh + anim_y
 
-        scale = fov / (fov + wz + 430)
-        sx = int(WIDTH / 2 + wx * scale)
-        sy = int(HEIGHT / 2 + wy * scale)
+        sx, sy, scale = project_3d(wx, wy, wz, fov)
 
         if is_glow:
             twinkle = 0.8 + 0.2 * math.sin(now_ms * 0.01 + phase)
@@ -541,7 +567,7 @@ while running:
 
         render_list.append((wz, sx, sy, c, size * scale, is_glow, char))
 
-    # (D) 떨어지는 선물 꾸러미 업데이트 및 투영
+    # (D) 떨어지는 선물 꾸러미 업데이트 및 투영 - 떨어지는 동안 글자 계속 변환
     active_gifts = []
     for g in falling_gifts:
         if not g["landed"]:
@@ -567,7 +593,12 @@ while running:
         cy_rot, sy_rot = math.cos(g["rot_y"]), math.sin(g["rot_y"])
         cx_rot, sx_rot = math.cos(g["rot_x"]), math.sin(g["rot_x"])
 
-        for lx, ly, lz, color, size, is_glow, char in g["pts"]:
+        for pt in g["pts"]:
+            lx, ly, lz, color, size, is_glow, char = pt
+            if random.random() < 0.18:
+                pt[6] = random.choice(MATRIX_CHARS)
+                char = pt[6]
+
             y1 = ly * cx_rot - lz * sx_rot
             z1 = ly * sx_rot + lz * cx_rot
             x2 = lx * cy_rot - z1 * sy_rot
@@ -577,32 +608,28 @@ while running:
             wy = g["y"] + y1
             wz = g["z"] + z2
 
-            scale = fov / (fov + wz + 430)
-            sx = int(WIDTH / 2 + wx * scale)
-            sy = int(HEIGHT / 2 + wy * scale)
+            sx, sy, scale = project_3d(wx, wy, wz, fov)
             c = tuple(int(ch * fade_ratio) for ch in color)
             render_list.append((wz, sx, sy, c, size * scale, is_glow, char))
 
     falling_gifts = active_gifts
 
-    # (E) 3D 전경 디지털 눈(Code Snow) 투영
+    # (E) 3D 전경 디지털 눈(Code Snow) 투영 - 위에서 떨어지며 글자가 계속 바뀜
     ticks = now_ms * 0.002
     for snow in snow_particles:
         snow[1] += snow[3]
         snow[0] += math.sin(ticks + snow[4]) * 0.35
-        if random.random() < 0.05:
+        if random.random() < 0.25:
             snow[6] = random.choice(MATRIX_CHARS)
 
         if snow[1] > 450:
             snow[1] = -500
-            snow[0] = random.uniform(-500, 500)
+            snow[0] = random.uniform(-snow_spread_x, snow_spread_x)
             snow[2] = random.uniform(-350, 450)
 
-        scale = fov / (fov + snow[2] + 430)
-        sx = int(WIDTH / 2 + snow[0] * scale)
-        sy = int(HEIGHT / 2 + snow[1] * scale)
+        sx, sy, scale = project_3d(snow[0], snow[1], snow[2], fov)
 
-        brightness = max(110, min(255, int(235 * scale)))
+        brightness = max(110, min(255, int(235 * (scale / SCENE_SCALE))))
         snow_color = (int(brightness * 0.35), brightness, int(brightness * 0.5))
         render_list.append((snow[2], sx, sy, snow_color, snow[5] * scale, False, snow[6]))
 
@@ -611,7 +638,7 @@ while running:
 
     for rz, sx, sy, c, s, is_glow, char in render_list:
         if 0 <= sx < WIDTH and 0 <= sy < HEIGHT:
-            font_px = max(8, min(21, int(s * 4.5)))
+            font_px = max(6, min(71, int(s * 4.5)))
             fnt = particle_fonts[font_px]
 
             if is_glow and font_px >= 11:
@@ -623,13 +650,15 @@ while running:
             screen.blit(txt_surf, (sx - font_px // 2, sy - font_px // 2))
 
     # [3단계] 꼭대기 별 (코어 데이터 노드) 그리기
-    for sx_3d, sy_3d, sz_3d, char in star_particles:
+    for sp in star_particles:
+        sx_3d, sy_3d, sz_3d, char = sp
+        if random.random() < 0.15:
+            sp[3] = random.choice(["0", "1", "*", "+"])
+            char = sp[3]
         rx = sx_3d * cos_a - sz_3d * sin_a
         rz = sx_3d * sin_a + sz_3d * cos_a
-        scale = fov / (fov + rz + 430)
-        px = int(WIDTH / 2 + rx * scale)
-        py = int(HEIGHT / 2 + sy_3d * scale)
-        font_px = max(9, min(20, int(13 * scale)))
+        px, py, scale = project_3d(rx, sy_3d, rz, fov)
+        font_px = max(7, min(71, int(13 * scale)))
         star_surf = particle_fonts[font_px].render(char, True, (220, 255, 225))
         screen.blit(star_surf, (px - font_px // 2, py - font_px // 2))
 
@@ -637,7 +666,7 @@ while running:
     screen.blit(scanline_surf, (0, 0))
 
     # [5단계] 하단 매트릭스 네온 텍스트
-    text_str = "MERRY CHRISTMAS // SYSTEM.2026"
+    text_str = "> MERRY CHRISTMAS_"
     pulse = 0.82 + 0.18 * math.sin(now_ms * 0.006)
 
     main_color = (int(190 * pulse), int(255 * pulse), int(205 * pulse))
@@ -645,7 +674,7 @@ while running:
 
     glow_surf = title_font.render(text_str, True, glow_color)
     main_surf = title_font.render(text_str, True, main_color)
-    text_rect = main_surf.get_rect(center=(WIDTH // 2, HEIGHT - 50))
+    text_rect = main_surf.get_rect(center=(WIDTH // 2, HEIGHT - int(45 * UI_SCALE)))
 
     for dx, dy in [(-2, 0), (2, 0), (0, -2), (0, 2), (-2, -2), (2, 2), (-2, 2), (2, -2)]:
         screen.blit(glow_surf, text_rect.move(dx, dy))

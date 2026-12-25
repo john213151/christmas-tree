@@ -213,7 +213,7 @@ while running:
         pygame.draw.circle(screen, (255, 240, 150), (px, py), max(1, int(2.5 * scale)))
 
     # 6. 하단 "HAPPY NEW YEAR!" 네온 텍스트 그리기
-    text_str = "HAPPY NEW YEAR!"
+    text_str = "Merry Christmas!"
     pulse = 0.85 + 0.15 * math.sin(pygame.time.get_ticks() * 0.005)
     
     # 네온 금빛 메인 색상 & 바깥쪽 후광 색상
