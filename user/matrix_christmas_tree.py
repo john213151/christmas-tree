@@ -1,3 +1,5 @@
+# Copyright © 2026 김진욱 (Jinuk Kim). All rights reserved.  
+
 import ctypes
 import math
 import os
