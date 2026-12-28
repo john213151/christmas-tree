@@ -3,7 +3,7 @@
 
 
 
-
+> **Copyright © 2026 김진욱 (Jinuk Kim). All rights reserved.**
 ```text
 .
 ├── README.md
