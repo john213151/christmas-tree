@@ -7,7 +7,7 @@
 
 
 Copyright (c) 2026 김진욱. All rights reserved.
-Author: Jinuk-KIM(fryders.warth@gmail.com)
+
 
 ```text
 .
