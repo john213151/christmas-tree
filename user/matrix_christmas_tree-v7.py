@@ -20,7 +20,7 @@ pygame.mouse.set_visible(False)
 
 screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 WIDTH, HEIGHT = screen.get_size()
-pygame.display.set_caption("3D Matrix Code Christmas Tree")
+pygame.display.set_caption("kjw christmas ontology loading on")
 clock = pygame.time.Clock()
 
 # 모니터 비율(가로/세로 모두 고려)에 맞춘 자동 스케일 계산
@@ -732,7 +732,7 @@ while running:
     screen.blit(scanline_surf, (0, 0))
 
     # [5단계] 하단 매트릭스 네온 텍스트
-    text_str = "> MERRY CHRISTMAS_"
+    text_str = "> kjw christmas ontology loading on"
     pulse = 0.82 + 0.18 * math.sin(now_ms * 0.006)
 
     main_color = (int(190 * pulse), int(255 * pulse), int(205 * pulse))
